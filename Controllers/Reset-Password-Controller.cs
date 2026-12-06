@@ -25,6 +25,7 @@ namespace AppVidaSana.Controllers
     public class ResetPasswordController : Controller
     {
         private readonly IResetPassword _resetPasswordService;
+        private readonly string baseUrl = Environment.GetEnvironmentVariable("ADMIN_WEB")!;
 
         public ResetPasswordController(IResetPassword resetPasswordService)
         {
@@ -48,9 +49,11 @@ namespace AppVidaSana.Controllers
         {
             try
             {
+                var resetUri = new Uri(baseUrl);
+
                 var token = await _resetPasswordService.PasswordResetTokenAsync(email, HttpContext.RequestAborted);
 
-                var resetLink = Url.Action("ViewResetPassword", "ResetPassword", new { token = token }, Request.Scheme);
+                var resetLink = Url.Action("ViewResetPassword", "ResetPassword", new { token = token }, resetUri.Scheme, resetUri.Host);
 
                 if (resetLink == null) { throw new EmailNotSendException(); }
 

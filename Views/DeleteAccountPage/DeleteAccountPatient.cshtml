@@ -188,77 +188,15 @@
                 showLoadingState();
 
                 try {
-                    const loginResponse = await fetch('/api/auth/login', {
+                    const deleteResponse = await fetch(`/proxy/account/delete`, {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'Metabolique_API_KEY': '@Environment.GetEnvironmentVariable("API_KEY")'
+                            'Content-Type': 'application/json'
                         },
                         body: JSON.stringify({
                             email: email,
                             password: password
                         })
-                    });
-
-                    const loginData = await loginResponse.json();
-
-                    if (!loginResponse.ok) {
-                        let loginError = "Error de autenticación";
-
-                        switch (loginResponse.status) {
-                            case 400:
-                                loginError = loginData.status || loginData.message || "Datos de login inválidos";
-                                break;
-                            case 401:
-                                loginError = loginData.status || loginData.message || "Credenciales incorrectas";
-                                break;
-                            case 404:
-                                loginError = loginData.message || "Cuenta no encontrada";
-                                break;
-                            case 429:
-                                loginError = loginData.message || "Demasiados intentos de login, intenta más tarde";
-                                break;
-                            case 500:
-                                loginError = loginData.status || loginData.message || "Error del servidor en login";
-                                break;
-                            case 503:
-                                loginError = loginData.message || "Servicio de login no disponible";
-                                break;
-                        }
-
-                        try {
-                            $(confirmModal).modal('hide');
-                        } catch (error) {
-                            console.error('Error al cerrar modal:', error);
-                        }
-
-                        showLoginMessage(`Error de Login: ${loginError}`, 'danger');
-                        return;
-                    }
-
-                    const token = loginData.auth.accessToken;
-                    const userId = loginData.auth.accountID;
-
-                    if (!token) {
-                        try {
-                            $(confirmModal).modal('hide');
-                        } catch (error) {
-                            console.error('Error al cerrar modal:', error);
-                        }
-
-                        showLoginMessage('Error: No se pudo obtener el token de autenticación', 'danger');
-                        return;
-                    }
-
-                    showLoginMessage('Login exitoso. Procediendo a eliminar la cuenta...', 'success');
-
-                    const deleteResponse = await fetch(`/api/accounts/${userId}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`,
-                            'Metabolique_API_KEY': '@Environment.GetEnvironmentVariable("API_KEY")'
-                        }
                     });
 
                     if (deleteResponse.ok) {
@@ -277,28 +215,31 @@
 
                         switch (deleteResponse.status) {
                             case 400:
-                                deleteError = deleteData.status || deleteData.message || "Datos de eliminación inválidos";
+                                deleteError = deleteData.content.status || deleteData.content.message || "Datos de eliminación inválidos";
                                 break;
                             case 401:
-                                deleteError = deleteData.message || "Token de autenticación inválido";
+                                deleteError = deleteData.content.message || "Token de autenticación inválido";
                                 break;
                             case 403:
-                                deleteError = deleteData.message || "No tienes permisos para eliminar esta cuenta";
+                                deleteError = deleteData.content.message || "No tienes permisos para eliminar esta cuenta";
                                 break;
                             case 404:
-                                deleteError = deleteData.message || "Cuenta no encontrada para eliminar";
+                                deleteError = deleteData.content.message || "Cuenta no encontrada para eliminar";
                                 break;
                             case 409:
-                                deleteError = deleteData.status || deleteData.message || "Conflicto al eliminar la cuenta";
+                                deleteError = deleteData.content.status || deleteData.content.message || "Conflicto al eliminar la cuenta";
                                 break;
                             case 429:
-                                deleteError = deleteData.message || "Demasiados intentos de eliminación, intenta más tarde";
+                                deleteError = deleteData.content.message || "Demasiados intentos de eliminación, intenta más tarde";
                                 break;
                             case 500:
-                                deleteError = deleteData.status || deleteData.message || "Error del servidor al eliminar";
+                                deleteError = deleteData.content.status || deleteData.content.message || "Error del servidor al eliminar";
                                 break;
+                            case 502:
+                                deleteError = deleteData.content?.status || deleteData.content?.message || deleteData.status || deleteData.message || "Respuesta inválida del servicio.";
+                                break
                             case 503:
-                                deleteError = deleteData.message || "Servicio de eliminación no disponible";
+                                deleteError = deleteData.content.message || "Servicio de eliminación no disponible";
                                 break;
                         }
 
