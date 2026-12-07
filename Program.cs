@@ -36,7 +36,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 var adminWeb = Environment.GetEnvironmentVariable("ADMIN_WEB");
 
-var connectionString = Environment.GetEnvironmentVariable("DB_REMOTE");
+var connectionString = Environment.GetEnvironmentVariable("DB_TEST");
 
 var storageAccount = Environment.GetEnvironmentVariable("STORAGE");
 
