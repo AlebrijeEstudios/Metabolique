@@ -72,7 +72,7 @@ namespace AppVidaSana.Services
 
         public async Task<bool> ResetPasswordAsync(ResetPasswordDto values, CancellationToken cancellationToken)
         {
-            var principal = GeneratorTokens.GetPrincipalFromToken(values.token, KeyTokenEnv.GetKeyTokenEnv());
+            var principal = await GeneratorTokens.GetPrincipalFromToken(values.token, KeyTokenEnv.GetKeyTokenEnv());
 
             var usernameClaimType = principal.FindFirst(ClaimTypes.Name)?.Value;
 

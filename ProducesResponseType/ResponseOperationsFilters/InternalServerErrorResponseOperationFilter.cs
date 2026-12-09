@@ -1,5 +1,5 @@
 ﻿using AppVidaSana.ProducesResponseType.ResponseOperationsFilters.ApiResponsesAttribute;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace AppVidaSana.ProducesResponseType.ResponseOperationsFilters

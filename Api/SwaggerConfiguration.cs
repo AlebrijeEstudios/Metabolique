@@ -1,8 +1,8 @@
 ﻿using AppVidaSana.ProducesResponseType.ResponseOperationsFilters;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Reflection;
+using System.Text.Json.Nodes;
 
 namespace AppVidaSana.Api
 {
@@ -52,33 +52,24 @@ namespace AppVidaSana.Api
                     Type = SecuritySchemeType.ApiKey
                 });
 
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-                        },
-                        Array.Empty<string>()
-                    }
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] =
+                           new List<string>()
                 });
 
                 c.MapType<DateOnly>(() => new OpenApiSchema
                 {
-                    Type = "string",
+                    Type = JsonSchemaType.String,
                     Format = "date",
-                    Example = new OpenApiString(DateTime.Today.ToString("yyyy-MM-dd"))
+                    Example = JsonValue.Create(DateTime.Today.ToString("yyyy-MM-dd"))
                 });
 
                 c.MapType<TimeOnly>(() => new OpenApiSchema
                 {
-                    Type = "string",
+                    Type = JsonSchemaType.String,
                     Format = "time",
-                    Example = new OpenApiString(DateTime.Today.ToString("HH:mm"))
+                    Example = JsonValue.Create(DateTime.Today.ToString("HH:mm"))
                 });
 
                 var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
